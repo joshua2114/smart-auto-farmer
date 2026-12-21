@@ -1,0 +1,33 @@
+name: Build APK from ZIP
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract project
+        run: unzip -q Smart-Auto-Farmer-v0.6-GitHub.zip -d project
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Test and build APK
+        working-directory: project
+        run: |
+          bash tests/run.sh
+          gradle --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Smart-Auto-Farmer-v0.6-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
