@@ -9,8 +9,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Extract project
-        run: unzip -q Smart-Auto-Farmer-v0.6-GitHub.zip -d project
+      - name: Extract and fix project
+        run: |
+          unzip -q Smart-Auto-Farmer-v0.6-GitHub.zip -d project
+          sed -i '/^import android.view.WindowManager;/a import android.widget.Toast;' project/app/src/main/java/com/joshua/autofarmer/CaptureService.java
+          grep -Fx 'import android.widget.Toast;' project/app/src/main/java/com/joshua/autofarmer/CaptureService.java
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
